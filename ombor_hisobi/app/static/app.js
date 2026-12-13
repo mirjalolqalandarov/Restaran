@@ -33,6 +33,35 @@
     if (e.key === "Escape" && document.body.classList.contains("side-open")) setSide(false);
   });
 
+  // Tungi / kunduzgi rejim tugmasi (oy / quyosh).
+  var root = document.documentElement;
+  var syncTheme = function () {
+    var label = root.getAttribute("data-theme") === "dark" ? "Kunduzgi rejimga o'tish" : "Tungi rejimga o'tish";
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+      b.setAttribute("aria-label", label);
+      b.setAttribute("title", label);
+    });
+  };
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("ombor-theme", next); } catch (e) {}
+      syncTheme();
+    });
+  });
+  // Foydalanuvchi o'zi tanlamagan bo'lsa, qurilma sozlamasi o'zgarishiga ergashamiz.
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var follow = function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem("ombor-theme"); } catch (err) {}
+      if (saved !== "light" && saved !== "dark") { root.setAttribute("data-theme", e.matches ? "dark" : "light"); syncTheme(); }
+    };
+    if (mq.addEventListener) mq.addEventListener("change", follow); else if (mq.addListener) mq.addListener(follow);
+  }
+  syncTheme();
+
   // Tanlov o'zgarsa formani darhol yuborish.
   document.querySelectorAll("[data-autosubmit]").forEach(function (el) {
     el.addEventListener("change", function () { el.form.submit(); });
