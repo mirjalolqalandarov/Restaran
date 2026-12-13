@@ -16,12 +16,22 @@
     });
   });
 
-  // Telefonda menyudagi joriy bo'limni ko'rinadigan joyga suramiz.
-  var nav = document.querySelector(".nav");
-  var current = nav && nav.querySelector("a.on");
-  if (current && current.offsetLeft + current.offsetWidth > nav.clientWidth) {
-    nav.scrollLeft = current.offsetLeft - 16;
-  }
+  // Telefonda chap menyuni ochish/yopish.
+  var side = document.getElementById("side");
+  var burger = document.querySelector("[data-side-open]");
+  var setSide = function (open) {
+    document.body.classList.toggle("side-open", open);
+    if (burger) burger.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && side) { var first = side.querySelector(".side-nav a"); if (first) first.focus(); }
+    if (!open && burger && side && side.contains(document.activeElement)) burger.focus();
+  };
+  if (burger) burger.addEventListener("click", function () { setSide(true); });
+  document.querySelectorAll("[data-side-close]").forEach(function (el) {
+    el.addEventListener("click", function () { setSide(false); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.body.classList.contains("side-open")) setSide(false);
+  });
 
   // Tanlov o'zgarsa formani darhol yuborish.
   document.querySelectorAll("[data-autosubmit]").forEach(function (el) {

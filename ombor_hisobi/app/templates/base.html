@@ -6,49 +6,92 @@
 <meta name="theme-color" content="#0d5e52">
 <title>{% block title %}{{ settings.app_name }}{% endblock %}</title>
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/style.css?v=3">
+<link rel="stylesheet" href="/static/style.css?v=4">
 </head>
 <body class="{% block body_class %}{% endblock %}">
 {% if user %}
-<header class="top">
-  <div class="wrap top-in">
-    <a class="brand" href="/">
-      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="12" width="26" height="16" rx="3" fill="#f2b705"/><rect x="3" y="12" width="26" height="5" rx="2" fill="#d99c00"/><path d="M9 12c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="13" y="19" width="6" height="5" rx="1" fill="#0d5e52"/></svg>
-      <span>{{ settings.app_name }}</span>
-    </a>
-    <div class="who">
-      <b>{{ user.display_name }}</b>
-      <small>{% if user.is_super %}Superuser · barcha filiallar{% else %}Admin · {{ user.branch.name }}{% endif %}</small>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="i-stock"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></g>
+    <g id="i-in"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></g>
+    <g id="i-out"><path d="M12 20V8"/><path d="M7 13l5-5 5 5"/><path d="M4 4h16"/></g>
+    <g id="i-count"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 13l2 2 4-4"/></g>
+    <g id="i-history"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <g id="i-report"><path d="M5 20V11"/><path d="M11 20V4"/><path d="M17 20v-7"/><path d="M3 20h18"/></g>
+    <g id="i-product"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></g>
+    <g id="i-branch"><path d="M4 10v10h16V10"/><path d="M2 10l3-6h14l3 6z"/><path d="M10 20v-5h4v5"/></g>
+    <g id="i-users"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/></g>
+    <g id="i-audit"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h1M4 12h1M4 18h1"/></g>
+    <g id="i-backup"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+    <g id="i-key"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/></g>
+    <g id="i-logout"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g>
+  </defs>
+</svg>
+{% macro item(href, key, icon, label) -%}
+<a href="{{ href }}" class="{{ 'on' if nav == key }}" {% if nav == key %}aria-current="page"{% endif %}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#{{ icon }}"/></svg><span>{{ label }}</span></a>
+{%- endmacro %}
+<div class="layout">
+  <aside class="side" id="side" aria-label="Menyu">
+    <div class="side-head">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="12" width="26" height="16" rx="3" fill="#f2b705"/><rect x="3" y="12" width="26" height="5" rx="2" fill="#d99c00"/><path d="M9 12c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="13" y="19" width="6" height="5" rx="1" fill="#0d5e52"/></svg>
+        <span>{{ settings.app_name }}</span>
+      </a>
+      <button class="side-x" type="button" data-side-close aria-label="Menyuni yopish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <form method="post" action="/logout">
-      <input type="hidden" name="csrf_token" value="{{ csrf }}">
-      <button class="btn ghost sm" type="submit">Chiqish</button>
-    </form>
+    <nav class="side-nav" aria-label="Asosiy menyu">
+      {{ item("/", "home", "i-stock", "Qoldiq") }}
+      {{ item("/entry?kind=in", "in", "i-in", "Kirim") }}
+      {{ item("/entry?kind=out", "out", "i-out", "Chiqim") }}
+      {{ item("/entry?kind=count", "count", "i-count", "Qoldiq sanash") }}
+      {{ item("/movements", "movements", "i-history", "Tarix") }}
+      {{ item("/reports", "reports", "i-report", "Hisobotlar") }}
+      {% if user.is_super %}
+      <div class="side-group">Sozlamalar</div>
+      {{ item("/admin/products", "products", "i-product", "Mahsulotlar") }}
+      {{ item("/admin/branches", "branches", "i-branch", "Filiallar") }}
+      {{ item("/admin/users", "users", "i-users", "Foydalanuvchilar") }}
+      {{ item("/admin/audit", "audit", "i-audit", "Audit") }}
+      {{ item("/admin/backup", "backup", "i-backup", "Zaxira") }}
+      {% endif %}
+    </nav>
+    <div class="side-foot">
+      <div class="who">
+        <b>{{ user.display_name }}</b>
+        <small>{% if user.is_super %}Superuser · barcha filiallar{% else %}Admin · {{ user.branch.name }}{% endif %}</small>
+      </div>
+      <nav class="side-nav" aria-label="Hisob">
+        {{ item("/account/password", "password", "i-key", "Parolni o'zgartirish") }}
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button type="submit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logout"/></svg><span>Chiqish</span></button>
+        </form>
+      </nav>
+    </div>
+  </aside>
+  <div class="side-backdrop" data-side-close></div>
+
+  <div class="main-col">
+    <header class="mtop">
+      <button class="burger" type="button" data-side-open aria-controls="side" aria-expanded="false" aria-label="Menyuni ochish">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="brand" href="/"><span>{{ settings.app_name }}</span></a>
+      <span class="mtop-who">{% if user.is_super %}Superuser{% else %}{{ user.branch.name }}{% endif %}</span>
+    </header>
+    <main class="wrap">
+      {% for kind, msg in flashes %}<div class="flash {{ kind }}" role="status">{{ msg }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="wrap foot">{{ settings.app_name }} · bugun {{ today|d }} · yozuvlar o'chirilmaydi, faqat bekor qilinadi</footer>
   </div>
-  <nav class="wrap nav" aria-label="Asosiy menyu">
-    <a href="/" class="{{ 'on' if nav == 'home' }}">Qoldiq</a>
-    <a href="/entry?kind=in" class="{{ 'on' if nav == 'in' }}">Kirim</a>
-    <a href="/entry?kind=out" class="{{ 'on' if nav == 'out' }}">Chiqim</a>
-    <a href="/entry?kind=count" class="{{ 'on' if nav == 'count' }}">Qoldiq sanash</a>
-    <a href="/movements" class="{{ 'on' if nav == 'movements' }}">Tarix</a>
-    <a href="/reports" class="{{ 'on' if nav == 'reports' }}">Hisobotlar</a>
-    {% if user.is_super %}
-    <span class="sep" aria-hidden="true"></span>
-    <a href="/admin/products" class="{{ 'on' if nav == 'products' }}">Mahsulotlar</a>
-    <a href="/admin/branches" class="{{ 'on' if nav == 'branches' }}">Filiallar</a>
-    <a href="/admin/users" class="{{ 'on' if nav == 'users' }}">Foydalanuvchilar</a>
-    <a href="/admin/audit" class="{{ 'on' if nav == 'audit' }}">Audit</a>
-    <a href="/admin/backup" class="{{ 'on' if nav == 'backup' }}">Zaxira</a>
-    {% endif %}
-    <a href="/account/password" class="{{ 'on' if nav == 'password' }}">Parol</a>
-  </nav>
-</header>
-{% endif %}
+</div>
+{% else %}
 <main class="wrap">
   {% for kind, msg in flashes %}<div class="flash {{ kind }}" role="status">{{ msg }}</div>{% endfor %}
-  {% block content %}{% endblock %}
+  {{ self.content() }}
 </main>
-{% if user %}<footer class="wrap foot">{{ settings.app_name }} · bugun {{ today|d }} · yozuvlar o'chirilmaydi, faqat bekor qilinadi</footer>{% endif %}
-<script src="/static/app.js?v=3"></script>
+{% endif %}
+<script src="/static/app.js?v=4"></script>
 </body>
 </html>
