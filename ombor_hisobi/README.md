@@ -31,9 +31,17 @@ Filial admini boshqa filialning ma'lumotini hech qanday yo'l bilan ko'ra olmaydi
 
 ## Tez ishga tushirish (kompyuterda sinab ko'rish)
 
-Kerak: **Python 3.10 yoki undan yangi** (https://www.python.org/downloads/).
+`http://localhost:8000` faqat sayt **shu kompyuterda ishga tushirilgan** bo'lsa ochiladi.
 
-**Windows:** `run.bat` faylini ikki marta bosing.
+**Windows:**
+
+1. Python'ni o'rnating: https://www.python.org/downloads/ (3.10 yoki yangisi). O'rnatishning birinchi oynasida **"Add python.exe to PATH"** belgisini albatta qo'ying.
+2. GitHub sahifasida **Code**, keyin **Download ZIP** ni bosing.
+3. ZIP faylni **chiqarib oling**: ustida o'ng tugma, keyin **Extract All**. ZIP ichidan to'g'ridan-to'g'ri ishga tushirsangiz, ishlamaydi.
+4. Chiqarilgan papkada `ombor_hisobi` ichidagi `run.bat` ni ikki marta bosing.
+5. Qora oyna ochiladi. Birinchi marta kutubxonalar o'rnatiladi (1–3 daqiqa, internet kerak). Keyin brauzer o'zi http://localhost:8000 ni ochadi.
+6. Windows "Brandmauer" (Firewall) ruxsat so'rasa, **Ruxsat berish** ni bosing.
+7. **Qora oynani yopmang**: yopsangiz, sayt to'xtaydi.
 
 **Linux / macOS:**
 

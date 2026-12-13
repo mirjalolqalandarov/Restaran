@@ -1,0 +1,3 @@
+# Windows bat fayli CRLF qator oxiri bilan saqlanadi (o'zgartirilmaydi)
+*.bat -text
+*.sh text eol=lf
