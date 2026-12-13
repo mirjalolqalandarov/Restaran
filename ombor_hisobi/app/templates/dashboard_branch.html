@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ branch.name }} · qoldiq{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow">
+    <h1>{{ branch.name }}: ombordagi qoldiq</h1>
+    <p class="muted">Hozirgi holat · {{ today|d }}, {{ today|wd }}{% if branch.address %} · {{ branch.address }}{% endif %}</p>
+  </div>
+  {% if branches %}
+  <form method="get" action="/" class="inline-form">
+    <label for="branch-switch" class="sr">Filial</label>
+    <select id="branch-switch" name="branch" data-autosubmit>
+      <option value="">Barcha filiallar</option>
+      {% for b in branches %}<option value="{{ b.id }}" {{ 'selected' if b.id == branch.id }}>{{ b.name }}</option>{% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</div>
+
+<div class="actions">
+  <a class="btn in" href="/entry?kind=in&branch={{ branch.id }}">+ Kirim kiritish</a>
+  <a class="btn out" href="/entry?kind=out&branch={{ branch.id }}">− Chiqim kiritish</a>
+  <a class="btn" href="/entry?kind=count&branch={{ branch.id }}">Kun oxiri: qoldiqni sanash</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>{{ in_stock }}</b><span>mahsulot omborda bor</span></div>
+  <div class="stat"><b>{{ today_count }}</b><span>bugungi yozuvlar</span></div>
+  <div class="stat {{ 'alert' if low }}"><b>{{ low }}</b><span>mahsulot kam qoldi</span></div>
+</div>
+
+<div class="tbl">
+  <table>
+    <thead><tr><th>Mahsulot</th><th class="num">Qoldiq<br><span class="th-sub">hozir</span></th><th class="num">Kirim<br><span class="th-sub">bugun</span></th><th class="num">Chiqim<br><span class="th-sub">bugun</span></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'low' if r.low }}">
+        <td><a class="plain" href="/reports/product?product={{ r.p.id }}&branch={{ branch.id }}&preset=30">{{ r.p.name }}</a>
+          {% if r.low %}<span class="b warn">kam qoldi</span>{% endif %}
+          {% if not r.p.is_active %}<span class="b off">nofaol</span>{% endif %}</td>
+        <td class="num strong">{{ r.bal|qty }} <span class="unit">{{ r.p.unit }}</span></td>
+        <td class="num">{% if r.tin %}<span class="pos">+{{ r.tin|qty }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="num">{% if r.tout %}<span class="neg">−{{ r.tout|qty }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">Mahsulotlar ro'yxati bo'sh. Superuser "Mahsulotlar" bo'limida qo'shadi.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Oxirgi yozuvlar</h2>
+{% if recent %}
+<ul class="feed">
+  {% for m in recent %}
+  <li class="{{ 'cancelled' if m.cancelled_at }}">
+    <span class="b {{ m.kind }}">{{ KIND_LABELS[m.kind] }}</span>
+    <span class="feed-main"><b>{{ m.product.name }}</b> {{ m.qty_milli|qty }} {{ m.product.unit }}{% if m.note %} · <span class="muted">{{ m.note }}</span>{% endif %}</span>
+    <span class="muted feed-meta">{{ m.day|d }} · {{ m.creator.display_name }}{% if m.cancelled_at %} · bekor qilingan{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+<p><a href="/movements?branch={{ branch.id }}">Barcha tarixni ko'rish →</a></p>
+{% else %}
+<p class="muted">Hali yozuv yo'q. Birinchi kirimni kiritishdan boshlang.</p>
+{% endif %}
+{% endblock %}

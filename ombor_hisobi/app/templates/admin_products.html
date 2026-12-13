@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Mahsulotlar · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow">
+  <h1>Mahsulotlar</h1>
+  <p class="muted">Ro'yxat barcha filiallar uchun umumiy. Mahsulot o'chirilmaydi: kerak bo'lmasa "nofaol" qiling.</p>
+</div></div>
+
+{% if error %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+<form class="card filters" method="post" action="/admin/products">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div><label for="p-name">Yangi mahsulot</label><input id="p-name" name="name" value="{{ form.name or '' }}" maxlength="120" required placeholder="Masalan: Kartoshka"></div>
+  <div><label for="p-unit">O'lchov birligi</label>
+    <select id="p-unit" name="unit">{% for un in units %}<option {{ 'selected' if form.unit == un }}>{{ un }}</option>{% endfor %}</select></div>
+  <div><label for="p-cat">Guruh</label><input id="p-cat" name="category" value="{{ form.category or '' }}" list="cats" maxlength="60" placeholder="Sabzavotlar"></div>
+  <div><label for="p-min">Minimal qoldiq</label><input id="p-min" name="min_qty" value="{{ form.min_qty or '' }}" inputmode="decimal" placeholder="0"></div>
+  <div><button class="btn primary wide" type="submit">Qo'shish</button></div>
+</form>
+<datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+
+<form class="search-row" method="get" action="/admin/products">
+  <label for="q" class="sr">Qidirish</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Mahsulot yoki guruh bo'yicha qidirish">
+  <button class="btn" type="submit">Qidirish</button>
+</form>
+
+<div class="tbl">
+  <table class="stack">
+    <thead><tr><th>Mahsulot</th><th>Birlik</th><th>Guruh</th><th class="num">Minimal qoldiq</th><th>Holat</th><th></th></tr></thead>
+    <tbody>
+    {% for p in items %}
+      <tr>
+        <td class="strong">{{ p.name }}</td>
+        <td>{{ p.unit }}</td>
+        <td>{{ p.category }}</td>
+        <td class="num">{{ p.min_milli|qty if p.min_milli else '—' }}</td>
+        <td>{% if p.is_active %}<span class="b in">faol</span>{% else %}<span class="b off">nofaol</span>{% endif %}</td>
+        <td class="keep"><a class="btn sm" href="/admin/products/{{ p.id }}">Tahrirlash</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">Topilmadi.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

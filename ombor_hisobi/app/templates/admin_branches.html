@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Filiallar · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow">
+  <h1>Filiallar</h1>
+  <p class="muted">Filial o'chirilmaydi: kerak bo'lmasa "nofaol" qiling, tarixi saqlanadi. Filialga admin "Foydalanuvchilar" bo'limida biriktiriladi.</p>
+</div></div>
+
+{% if error %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+<form class="card filters" method="post" action="/admin/branches">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div><label for="b-name">Yangi filial nomi</label><input id="b-name" name="name" value="{{ form.name or '' }}" maxlength="120" required placeholder="Masalan: Chilonzor filiali"></div>
+  <div><label for="b-address">Manzil (ixtiyoriy)</label><input id="b-address" name="address" value="{{ form.address or '' }}" maxlength="255"></div>
+  <div><button class="btn primary wide" type="submit">Qo'shish</button></div>
+</form>
+
+<div class="tbl">
+  <table class="stack">
+    <thead><tr><th>#</th><th>Nomi</th><th>Manzil</th><th>Adminlar</th><th>Holat</th><th></th></tr></thead>
+    <tbody>
+    {% for b in items %}
+      <tr>
+        <td>{{ b.id }}</td>
+        <td class="strong">{{ b.name }}</td>
+        <td>{{ b.address }}</td>
+        <td>{% for u in admins[b.id] %}<span class="nowrap">{{ u.username }}{% if not u.is_active %} (bloklangan){% endif %}</span>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">admin yo'q</span>{% endfor %}</td>
+        <td>{% if b.is_active %}<span class="b in">faol</span>{% else %}<span class="b off">nofaol</span>{% endif %}</td>
+        <td class="keep"><a class="btn sm" href="/admin/branches/{{ b.id }}">Tahrirlash</a> <a class="btn sm" href="/?branch={{ b.id }}">Qoldiq</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

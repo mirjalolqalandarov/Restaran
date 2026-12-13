@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Hisobot · {{ start|d }} – {{ end|d }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow">
+    <h1>Hisobot: {{ start|d }} – {{ end|d }}</h1>
+    <p class="muted">{{ branch.name if branch else 'Barcha filiallar' }} · {{ data.days }} kun · boshlang'ich qoldiq + kirim − chiqim = yakuniy qoldiq</p>
+  </div>
+  <a class="btn" href="/reports.xlsx?{{ qs }}">Excelga yuklab olish</a>
+</div>
+
+{% set action = "/reports" %}
+{% set extra_qs = ("&branch=" ~ branch.id) if branch else "" %}
+{% include "_period.html" %}
+
+<div class="tbl">
+  <table class="stack">
+    <thead><tr><th>Mahsulot</th><th class="num">Boshlang'ich qoldiq</th><th class="num">Kirim</th><th class="num">Chiqim</th><th class="num">Yakuniy qoldiq</th><th class="num">O'rtacha kunlik chiqim</th></tr></thead>
+    <tbody>
+    {% for r in data.rows %}
+      <tr>
+        <td><a class="plain" href="/reports/product?product={{ r.product.id }}&{{ qs }}">{{ r.product.name }}</a> <span class="unit">{{ r.product.unit }}</span></td>
+        <td class="num">{{ r.opening|qty }}</td>
+        <td class="num">{% if r.inc %}<span class="pos">+{{ r.inc|qty }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+        <td class="num">{% if r.out %}<span class="neg">−{{ r.out|qty }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+        <td class="num strong">{{ r.closing|qty }}</td>
+        <td class="num">{{ r.avg_out|qty }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">Bu davrda harakat ham, qoldiq ham yo'q.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted small">Mahsulot nomini bosing — o'sha mahsulotning kunma-kun statistikasi ochiladi.</p>
+
+{% if data.months|length > 1 %}
+<h2>Oylar bo'yicha</h2>
+<div class="tbl">
+  <table class="matrix">
+    <thead>
+      <tr><th class="sticky" rowspan="2">Mahsulot</th>{% for y, m in data.months %}<th class="num center" colspan="2">{{ month_name(y, m) }}</th>{% endfor %}</tr>
+      <tr>{% for _ in data.months %}<th class="num">Kirim</th><th class="num">Chiqim</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+    {% for r in data.rows %}
+      <tr><td class="sticky">{{ r.product.name }} <span class="unit">{{ r.product.unit }}</span></td>
+        {% for i, o in r.months %}<td class="num">{% if i %}<span class="pos">{{ i|qty }}</span>{% else %}<span class="muted">0</span>{% endif %}</td><td class="num">{% if o %}<span class="neg">{{ o|qty }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if by_branch is not none %}
+<h2>Filiallar kesimida: chiqim (ishlatilgan)</h2>
+<div class="tbl">
+  <table class="matrix">
+    <thead><tr><th class="sticky">Mahsulot</th>{% for b in branches %}<th class="num">{{ b.name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in data.rows %}
+      <tr><td class="sticky">{{ r.product.name }} <span class="unit">{{ r.product.unit }}</span></td>
+        {% for b in branches %}{% set v = by_branch.get((b.id, r.product.id), (0, 0)) %}<td class="num">{% if v[1] %}{{ v[1]|qty }}{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<h2>Filiallar kesimida: kirim (kelgan)</h2>
+<div class="tbl">
+  <table class="matrix">
+    <thead><tr><th class="sticky">Mahsulot</th>{% for b in branches %}<th class="num">{{ b.name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in data.rows %}
+      <tr><td class="sticky">{{ r.product.name }} <span class="unit">{{ r.product.unit }}</span></td>
+        {% for b in branches %}{% set v = by_branch.get((b.id, r.product.id), (0, 0)) %}<td class="num">{% if v[0] %}{{ v[0]|qty }}{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

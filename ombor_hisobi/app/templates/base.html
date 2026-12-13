@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d5e52">
+<title>{% block title %}{{ settings.app_name }}{% endblock %}</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if user %}
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="12" width="26" height="16" rx="3" fill="#f2b705"/><rect x="3" y="12" width="26" height="5" rx="2" fill="#d99c00"/><path d="M9 12c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="13" y="19" width="6" height="5" rx="1" fill="#0d5e52"/></svg>
+      <span>{{ settings.app_name }}</span>
+    </a>
+    <div class="who">
+      <b>{{ user.display_name }}</b>
+      <small>{% if user.is_super %}Superuser · barcha filiallar{% else %}Admin · {{ user.branch.name }}{% endif %}</small>
+    </div>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button class="btn ghost sm" type="submit">Chiqish</button>
+    </form>
+  </div>
+  <nav class="wrap nav" aria-label="Asosiy menyu">
+    <a href="/" class="{{ 'on' if nav == 'home' }}">Qoldiq</a>
+    <a href="/entry?kind=in" class="{{ 'on' if nav == 'in' }}">Kirim</a>
+    <a href="/entry?kind=out" class="{{ 'on' if nav == 'out' }}">Chiqim</a>
+    <a href="/entry?kind=count" class="{{ 'on' if nav == 'count' }}">Qoldiq sanash</a>
+    <a href="/movements" class="{{ 'on' if nav == 'movements' }}">Tarix</a>
+    <a href="/reports" class="{{ 'on' if nav == 'reports' }}">Hisobotlar</a>
+    {% if user.is_super %}
+    <span class="sep" aria-hidden="true"></span>
+    <a href="/admin/products" class="{{ 'on' if nav == 'products' }}">Mahsulotlar</a>
+    <a href="/admin/branches" class="{{ 'on' if nav == 'branches' }}">Filiallar</a>
+    <a href="/admin/users" class="{{ 'on' if nav == 'users' }}">Foydalanuvchilar</a>
+    <a href="/admin/audit" class="{{ 'on' if nav == 'audit' }}">Audit</a>
+    <a href="/admin/backup" class="{{ 'on' if nav == 'backup' }}">Zaxira</a>
+    {% endif %}
+    <a href="/account/password" class="{{ 'on' if nav == 'password' }}">Parol</a>
+  </nav>
+</header>
+{% endif %}
+<main class="wrap">
+  {% for kind, msg in flashes %}<div class="flash {{ kind }}" role="status">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if user %}<footer class="wrap foot">{{ settings.app_name }} · bugun {{ today|d }} · yozuvlar o'chirilmaydi, faqat bekor qilinadi</footer>{% endif %}
+<script src="/static/app.js?v=3"></script>
+</body>
+</html>

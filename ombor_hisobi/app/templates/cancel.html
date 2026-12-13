@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Yozuvni bekor qilish{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Yozuvni bekor qilish</h1>
+  <p class="muted">Yozuv o'chirilmaydi: u tarixda "bekor qilingan" bo'lib qoladi va qoldiq hisobiga kirmaydi. To'g'ri miqdorni keyin qaytadan kiriting.</p>
+  {% if error %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+  <div class="card">
+    <dl class="facts">
+      <dt>Turi</dt><dd><span class="b {{ m.kind }}">{{ KIND_LABELS[m.kind] }}</span></dd>
+      <dt>Mahsulot</dt><dd>{{ m.product.name }}</dd>
+      <dt>Miqdor</dt><dd><b>{{ m.qty_milli|qty }} {{ m.product.unit }}</b></dd>
+      <dt>Sana</dt><dd>{{ m.day|d }}</dd>
+      <dt>Filial</dt><dd>{{ m.branch.name }}</dd>
+      <dt>Kiritgan</dt><dd>{{ m.creator.display_name }} · {{ m.created_at|dt }}</dd>
+      {% if m.note %}<dt>Izoh</dt><dd>{{ m.note }}</dd>{% endif %}
+      {% if m.cancelled_at %}<dt>Holat</dt><dd>Bekor qilingan: {{ m.cancel_reason }}</dd>{% endif %}
+    </dl>
+  </div>
+  {% if allowed %}
+  <form class="card stack-form" method="post" action="/movements/{{ m.id }}/cancel">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="back" value="{{ back }}">
+    <label for="reason">Bekor qilish sababi</label>
+    <input id="reason" name="reason" required minlength="3" maxlength="255" placeholder="Masalan: miqdor xato yozilgan, 15 emas 1,5">
+    <div class="row-btns">
+      <button class="btn danger" type="submit">Bekor qilish</button>
+      <a class="btn" href="{{ back }}">Orqaga</a>
+    </div>
+  </form>
+  {% else %}
+  {% if not m.cancelled_at %}<div class="flash info">Bu yozuvni bekor qilish huquqingiz yo'q (faqat oxirgi {{ settings.backdate_days }} kun yozuvlari). Superuserga murojaat qiling.</div>{% endif %}
+  <p><a class="btn" href="{{ back }}">Orqaga</a></p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Foydalanuvchilar · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow">
+  <h1>Foydalanuvchilar</h1>
+  <p class="muted">Filial admini faqat o'z filialini ko'radi va o'sha filialga yozuv kiritadi. Superuser hamma filialni ko'radi va sozlaydi.</p>
+</div></div>
+
+{% if error %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+<form class="card filters" method="post" action="/admin/users">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div><label for="u-username">Login</label><input id="u-username" name="username" value="{{ form.username or '' }}" required autocapitalize="none" spellcheck="false" placeholder="masalan: filial1"></div>
+  <div><label for="u-name">Ism familiya</label><input id="u-name" name="full_name" value="{{ form.full_name or '' }}" maxlength="120"></div>
+  <div><label for="u-pass">Vaqtinchalik parol</label><input id="u-pass" name="password" type="text" minlength="8" required autocomplete="off"></div>
+  <div><label for="u-role">Rol</label>
+    <select id="u-role" name="role" data-role-select>
+      <option value="admin" {{ 'selected' if form.role == 'admin' }}>Filial admini</option>
+      <option value="superuser" {{ 'selected' if form.role == 'superuser' }}>Superuser</option>
+    </select></div>
+  <div data-branch-field><label for="u-branch">Filial</label>
+    <select id="u-branch" name="branch_id"><option value="">— tanlang —</option>
+      {% for b in branches %}<option value="{{ b.id }}" {{ 'selected' if form.branch_id == b.id }}>{{ b.name }}{% if not b.is_active %} (nofaol){% endif %}</option>{% endfor %}
+    </select></div>
+  <div><label class="check"><input type="checkbox" name="must_change" value="on" {{ 'checked' if form.must_change }}> Birinchi kirishda parolni almashtirsin</label></div>
+  <div><button class="btn primary wide" type="submit">Yaratish</button></div>
+</form>
+
+<div class="tbl">
+  <table class="stack">
+    <thead><tr><th>Login</th><th>Ism</th><th>Rol</th><th>Filial</th><th>Holat</th><th>Oxirgi kirish</th><th></th></tr></thead>
+    <tbody>
+    {% for u in items %}
+      <tr>
+        <td class="strong">{{ u.username }}{% if u.id == user.id %} <span class="muted">(siz)</span>{% endif %}</td>
+        <td>{{ u.full_name }}</td>
+        <td>{% if u.is_super %}<span class="b out">Superuser</span>{% else %}Filial admini{% endif %}</td>
+        <td>{{ u.branch.name if u.branch else '—' }}</td>
+        <td>{% if u.is_active %}<span class="b in">faol</span>{% else %}<span class="b off">bloklangan</span>{% endif %}</td>
+        <td>{{ u.last_login_at|dt or '—' }}</td>
+        <td class="keep"><a class="btn sm" href="/admin/users/{{ u.id }}">Tahrirlash</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

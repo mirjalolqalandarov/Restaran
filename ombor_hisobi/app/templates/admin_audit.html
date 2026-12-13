@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Audit jurnali · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow">
+    <h1>Audit jurnali</h1>
+    <p class="muted">Kim, qachon va nima qilgani: kirishlar, yozuvlar, bekor qilishlar, sozlamalar. Jami {{ total }} ta.</p>
+  </div>
+  <form method="get" action="/admin/audit" class="inline-form">
+    <label for="action" class="sr">Amal turi</label>
+    <select id="action" name="action" data-autosubmit>
+      <option value="">Barcha amallar</option>
+      {% for a in actions %}<option value="{{ a }}" {{ 'selected' if a == action }}>{{ a }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+<div class="tbl">
+  <table class="stack">
+    <thead><tr><th>Vaqt</th><th>Foydalanuvchi</th><th>Amal</th><th>Tafsilot</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for a in items %}
+      <tr><td class="nowrap">{{ a.created_at|dt }}</td><td>{{ a.user.username if a.user else '—' }}</td><td><code>{{ a.action }}</code></td><td>{{ a.details }}</td><td class="muted">{{ a.ip }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">Yozuv yo'q.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Sahifalar">
+  {% if page > 1 %}<a class="btn sm" href="/admin/audit?{{ qs }}&page={{ page - 1 }}">← Oldingi</a>{% endif %}
+  <span class="muted">{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a class="btn sm" href="/admin/audit?{{ qs }}&page={{ page + 1 }}">Keyingi →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

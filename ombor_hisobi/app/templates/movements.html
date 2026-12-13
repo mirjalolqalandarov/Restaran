@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Tarix · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow">
+    <h1>Kirim-chiqim tarixi</h1>
+    <p class="muted">{{ start|d }} – {{ end|d }} · {{ branch.name if branch else 'Barcha filiallar' }} · {{ total }} ta yozuv</p>
+  </div>
+  <a class="btn" href="/movements.xlsx?{{ qs }}">Excelga yuklab olish</a>
+</div>
+
+<form class="card filters" method="get" action="/movements">
+  <div><label for="f-start">Boshlanish</label><input id="f-start" type="date" name="start" value="{{ params.start }}"></div>
+  <div><label for="f-end">Tugash</label><input id="f-end" type="date" name="end" value="{{ params.end }}"></div>
+  {% if branches %}
+  <div><label for="f-branch">Filial</label>
+    <select id="f-branch" name="branch"><option value="">Barcha filiallar</option>
+      {% for b in branches %}<option value="{{ b.id }}" {{ 'selected' if branch and b.id == branch.id }}>{{ b.name }}</option>{% endfor %}
+    </select></div>
+  {% endif %}
+  <div><label for="f-kind">Turi</label>
+    <select id="f-kind" name="kind">
+      <option value="">Hammasi</option>
+      <option value="in" {{ 'selected' if params.kind == 'in' }}>Kirim</option>
+      <option value="out" {{ 'selected' if params.kind == 'out' }}>Chiqim</option>
+    </select></div>
+  <div><label for="f-product">Mahsulot</label>
+    <select id="f-product" name="product"><option value="">Hammasi</option>
+      {% for p in products %}<option value="{{ p.id }}" {{ 'selected' if params.product == p.id }}>{{ p.name }}</option>{% endfor %}
+    </select></div>
+  <div><label for="f-status">Holat</label>
+    <select id="f-status" name="status">
+      <option value="">Hammasi</option>
+      <option value="active" {{ 'selected' if params.status == 'active' }}>Amaldagi</option>
+      <option value="cancelled" {{ 'selected' if params.status == 'cancelled' }}>Bekor qilingan</option>
+    </select></div>
+  <div><button class="btn primary wide" type="submit">Ko'rsatish</button></div>
+</form>
+
+<div class="tbl">
+  <table class="stack">
+    <thead><tr><th>Sana</th>{% if not branch %}<th>Filial</th>{% endif %}<th>Mahsulot</th><th>Turi</th><th class="num">Miqdor</th><th>Izoh</th><th>Kiritgan</th><th></th></tr></thead>
+    <tbody>
+    {% for m in items %}
+      <tr class="{{ 'cancelled' if m.cancelled_at }}">
+        <td>{{ m.day|d }}</td>
+        {% if not branch %}<td>{{ m.branch.name }}</td>{% endif %}
+        <td>{{ m.product.name }}</td>
+        <td><span class="b {{ m.kind }}">{{ KIND_LABELS[m.kind] }}</span></td>
+        <td class="num strong">{{ '+' if m.kind == 'in' else '−' }}{{ m.qty_milli|qty }} <span class="unit">{{ m.product.unit }}</span></td>
+        <td>{{ m.note }}</td>
+        <td><span class="nowrap">{{ m.creator.display_name }}</span><br><span class="muted small">{{ m.created_at|dt }}</span></td>
+        <td class="keep">
+          {% if m.cancelled_at %}
+            <span class="b off" title="{{ m.cancel_reason }}">Bekor qilingan</span>
+            <span class="muted small cancel-info">{{ m.canceller.display_name if m.canceller }} · {{ m.cancelled_at|dt }}<br>{{ m.cancel_reason }}</span>
+          {% elif can_cancel[m.id] %}
+            <a class="btn sm" href="/movements/{{ m.id }}/cancel?back={{ ('/movements?' ~ qs ~ '&page=' ~ page)|urlencode }}">Bekor qilish</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">Bu davrda yozuv topilmadi.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Sahifalar">
+  {% if page > 1 %}<a class="btn sm" href="/movements?{{ qs }}&page={{ page - 1 }}">← Oldingi</a>{% endif %}
+  <span class="muted">{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a class="btn sm" href="/movements?{{ qs }}&page={{ page + 1 }}">Keyingi →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

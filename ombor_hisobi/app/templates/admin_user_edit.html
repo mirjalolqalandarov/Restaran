@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ u.username }} · tahrirlash{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>{{ u.username }}</h1>
+  <p class="muted">Yaratilgan: {{ u.created_at|dt }} · oxirgi kirish: {{ u.last_login_at|dt or '—' }}</p>
+  {% if error %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+  <form class="card stack-form" method="post" action="/admin/users/{{ u.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="full_name">Ism familiya</label>
+    <input id="full_name" name="full_name" value="{{ u.full_name }}" maxlength="120">
+    <label for="role">Rol</label>
+    <select id="role" name="role" data-role-select>
+      <option value="admin" {{ 'selected' if not u.is_super }}>Filial admini</option>
+      <option value="superuser" {{ 'selected' if u.is_super }}>Superuser</option>
+    </select>
+    <div data-branch-field>
+      <label for="branch_id">Filial</label>
+      <select id="branch_id" name="branch_id"><option value="">— tanlang —</option>
+        {% for b in branches %}<option value="{{ b.id }}" {{ 'selected' if u.branch_id == b.id }}>{{ b.name }}{% if not b.is_active %} (nofaol){% endif %}</option>{% endfor %}
+      </select>
+    </div>
+    <label class="check"><input type="checkbox" name="is_active" value="on" {{ 'checked' if u.is_active }}> Faol (o'chirilsa, tizimga kira olmaydi)</label>
+    <div class="row-btns">
+      <button class="btn primary" type="submit">Saqlash</button>
+      <a class="btn" href="/admin/users">Orqaga</a>
+    </div>
+  </form>
+
+  <h2>Yangi parol o'rnatish</h2>
+  <form class="card stack-form" method="post" action="/admin/users/{{ u.id }}/password">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="password">Yangi parol (kamida 8 belgi)</label>
+    <input id="password" name="password" type="text" minlength="8" required autocomplete="off">
+    <label class="check"><input type="checkbox" name="must_change" value="on" checked> Keyingi kirishda parolni almashtirsin</label>
+    <button class="btn" type="submit">Parolni o'rnatish</button>
+  </form>
+</div>
+{% endblock %}

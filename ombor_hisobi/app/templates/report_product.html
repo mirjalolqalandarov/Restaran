@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name if product else 'Mahsulot' }} · kunlik statistika{% endblock %}
+{% block content %}
+{% if not product %}
+<div class="narrow empty"><h1>Mahsulot yo'q</h1><p class="muted">Avval mahsulot qo'shing.</p></div>
+{% else %}
+<div class="head">
+  <div class="grow">
+    <h1>{{ product.name }}: kunlik statistika</h1>
+    <p class="muted">{{ start|d }} – {{ end|d }} · {{ branch.name if branch else 'Barcha filiallar' }} · o'lchov: {{ product.unit }}</p>
+  </div>
+  <a class="btn" href="/reports/product.xlsx?{{ qs }}">Excelga yuklab olish</a>
+</div>
+
+{% set action = "/reports/product" %}
+{% set extra_qs = "&product=" ~ product.id ~ (("&branch=" ~ branch.id) if branch else "") %}
+{% set extra_fields %}
+<div><label for="p-product">Mahsulot</label>
+  <select id="p-product" name="product">
+    {% for p in products %}<option value="{{ p.id }}" {{ 'selected' if p.id == product.id }}>{{ p.name }}</option>{% endfor %}
+  </select></div>
+{% endset %}
+{% include "_period.html" %}
+
+<div class="stats">
+  <div class="stat"><b>{{ opening|qty }}</b><span>boshlang'ich qoldiq, {{ product.unit }}</span></div>
+  <div class="stat"><b class="pos">+{{ total_in|qty }}</b><span>jami kirim</span></div>
+  <div class="stat"><b class="neg">−{{ total_out|qty }}</b><span>jami chiqim</span></div>
+  <div class="stat"><b>{{ closing|qty }}</b><span>yakuniy qoldiq</span></div>
+  <div class="stat"><b>{{ avg_out|qty }}</b><span>o'rtacha kunlik chiqim</span></div>
+</div>
+
+<div class="tbl">
+  <table class="daily">
+    <thead><tr><th>Sana</th><th class="num">Kirim</th><th class="num">Chiqim</th><th class="bar-col">Chiqim grafigi</th><th class="num">Kun oxiri qoldiq</th></tr></thead>
+    <tbody>
+    {% for r in rows|reverse %}
+      <tr class="{{ 'weekend' if r.day.weekday() >= 5 }}">
+        <td class="nowrap">{{ r.day|d }} <span class="muted small">{{ r.day|wd }}</span></td>
+        <td class="num">{% if r.inc %}<span class="pos">+{{ r.inc|qty }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="num">{% if r.out %}<span class="neg">−{{ r.out|qty }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="bar-col"><span class="bar" style="width: {{ (r.out * 100 / max_out)|round(1) }}%"></span></td>
+        <td class="num strong">{{ r.closing|qty }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

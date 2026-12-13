@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ b.name }} · tahrirlash{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Filialni tahrirlash</h1>
+  {% if error %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+  <form class="card stack-form" method="post" action="/admin/branches/{{ b.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="name">Nomi</label>
+    <input id="name" name="name" value="{{ b.name }}" maxlength="120" required>
+    <label for="address">Manzil</label>
+    <input id="address" name="address" value="{{ b.address }}" maxlength="255">
+    <label class="check"><input type="checkbox" name="is_active" value="on" {{ 'checked' if b.is_active }}> Faol (nofaol filial adminlari tizimga kira olmaydi)</label>
+    <div class="row-btns">
+      <button class="btn primary" type="submit">Saqlash</button>
+      <a class="btn" href="/admin/branches">Orqaga</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

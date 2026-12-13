@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ kinds[kind] }} · {{ branch.name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow">
+    <h1>{{ kinds[kind] }}</h1>
+    <p class="muted">
+      {% if kind == 'in' %}Kelgan mahsulot miqdorini kiriting. Bo'sh qoldirilgan qatorlar saqlanmaydi.
+      {% elif kind == 'out' %}Ishlatilgan miqdorni kiriting. Qoldiqdan ko'p chiqim qilib bo'lmaydi.
+      {% else %}Kun oxirida sanalgan haqiqiy qoldiqni kiriting: ishlatilgan miqdor (chiqim) o'zi hisoblanadi. Bo'sh qatorlar o'zgarmaydi.{% endif %}
+    </p>
+  </div>
+  <div class="tabs" role="tablist">
+    {% for k, label in kinds.items() %}
+    <a href="/entry?kind={{ k }}&day={{ day.isoformat() }}&branch={{ branch.id }}" class="{{ 'on' if k == kind }} tab-{{ k }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if general %}<div class="flash err" role="alert">{{ general }}</div>{% endif %}
+
+<form method="post" action="/entry" id="entry-form" class="entry kind-{{ kind }}" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <div class="card entry-top">
+    {% if branches %}
+    <div>
+      <label for="branch">Filial</label>
+      <select id="branch" name="branch" data-reload>
+        {% for b in branches %}<option value="{{ b.id }}" {{ 'selected' if b.id == branch.id }}>{{ b.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% else %}
+    <div><label>Filial</label><div class="fake-input">{{ branch.name }}</div><input type="hidden" name="branch" value="{{ branch.id }}"></div>
+    {% endif %}
+    <div>
+      <label for="day">Sana</label>
+      <input id="day" type="date" name="day" value="{{ day.isoformat() }}" max="{{ max_day.isoformat() }}" {% if min_day %}min="{{ min_day.isoformat() }}"{% endif %} data-reload required>
+    </div>
+    <div>
+      <label for="filter">Mahsulotni qidirish</label>
+      <input id="filter" type="search" placeholder="Masalan: kartoshka" data-filter="#entry-rows">
+    </div>
+    <div>
+      <label for="note">Izoh (ixtiyoriy)</label>
+      <input id="note" name="note" value="{{ note }}" maxlength="200" placeholder="{% if kind == 'in' %}Yetkazib beruvchi, nakladnoy №{% else %}Masalan: tushlik smenasi{% endif %}">
+    </div>
+  </div>
+
+  <div class="tbl">
+    <table class="entry-table">
+      <thead><tr>
+        <th>Mahsulot</th>
+        <th class="num">Qoldiq<br><span class="th-sub">{{ day|d }} oxirida</span></th>
+        <th class="num">{% if kind == 'in' %}Kelgan miqdor{% elif kind == 'out' %}Ishlatilgan miqdor{% else %}Sanalgan qoldiq{% endif %}</th>
+      </tr></thead>
+      <tbody id="entry-rows">
+      {% set ns = namespace(cat=None) %}
+      {% for p in products %}
+        {% if p.category != ns.cat %}{% set ns.cat = p.category %}
+        <tr class="cat-row"><td colspan="3">{{ p.category or 'Boshqa' }}</td></tr>
+        {% endif %}
+        <tr class="{{ 'has-err' if errors.get(p.id) }}" data-name="{{ (p.name ~ ' ' ~ p.category)|lower }}">
+          <td><label for="q_{{ p.id }}" class="pname">{{ p.name }}</label>
+            {% if errors.get(p.id) %}<span class="err-text">{{ errors[p.id] }}</span>{% endif %}</td>
+          <td class="num">{{ bal.get(p.id, 0)|qty }} <span class="unit">{{ p.unit }}</span></td>
+          <td class="num"><span class="qty-cell">
+            <input id="q_{{ p.id }}" name="q_{{ p.id }}" value="{{ values.get(p.id, '') }}" inputmode="decimal" placeholder="0" class="qty-input" aria-label="{{ p.name }}, {{ p.unit }}">
+            <span class="unit">{{ p.unit }}</span></span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="muted">Faol mahsulot yo'q. Superuser "Mahsulotlar" bo'limida qo'shadi.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card entry-bottom">
+    <span class="muted grow" id="filled-count" aria-live="polite"></span>
+    <button class="btn primary big {{ 'in' if kind == 'in' }} {{ 'out' if kind == 'out' }}" type="submit">Saqlash</button>
+  </div>
+</form>
+{% endblock %}

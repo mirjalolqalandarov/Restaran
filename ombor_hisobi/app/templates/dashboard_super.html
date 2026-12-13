@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Barcha filiallar · qoldiq{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow">
+    <h1>Barcha filiallar: ombordagi qoldiq</h1>
+    <p class="muted">Hozirgi holat · {{ today|d }}, {{ today|wd }} · filialni bosib batafsil ko'ring</p>
+  </div>
+  <a class="btn" href="/reports">Hisobotlar</a>
+</div>
+
+<div class="bcards">
+  {% for c in cards %}
+  <a class="bcard" href="/?branch={{ c.b.id }}">
+    <b>{{ c.b.name }}</b>
+    <span class="bcard-row">Bugun: <span class="pos">{{ c.in }}</span> ta kirim, <span class="neg">{{ c.out }}</span> ta chiqim</span>
+    <span class="muted bcard-row">{% if c.last %}Oxirgi yozuv: {{ c.last|dt }}{% else %}Hali yozuv yo'q{% endif %}</span>
+    {% if c.low %}<span class="b warn">{{ c.low }} ta mahsulot kam</span>{% endif %}
+  </a>
+  {% else %}
+  <p class="muted">Faol filial yo'q. <a href="/admin/branches">Filial qo'shing</a>.</p>
+  {% endfor %}
+</div>
+
+<h2>Qoldiq: mahsulotlar × filiallar</h2>
+<div class="tbl">
+  <table class="matrix">
+    <thead><tr><th class="sticky">Mahsulot</th>{% for b in branches %}<th class="num">{{ b.name }}</th>{% endfor %}<th class="num">Jami</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="sticky"><a class="plain" href="/reports/product?product={{ r.p.id }}&preset=30">{{ r.p.name }}</a> <span class="unit">{{ r.p.unit }}</span></td>
+        {% for c in r.cells %}<td class="num {{ 'lowcell' if r.low[loop.index0] }}">{% if c %}{{ c|qty }}{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
+        <td class="num strong">{{ r.total|qty }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted small">Sariq katak: minimal qoldiqdan kam. Minimal qoldiqni "Mahsulotlar" bo'limida belgilaysiz.</p>
+{% endblock %}

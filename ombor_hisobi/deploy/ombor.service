@@ -1,0 +1,21 @@
+# systemd xizmati: server qayta yoqilsa ham, ilova xato bilan to'xtasa ham avtomatik qayta ishga tushadi.
+# O'rnatish:
+#   sudo cp deploy/ombor.service /etc/systemd/system/ombor.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now ombor
+# Holatini ko'rish:  sudo systemctl status ombor     Loglar:  sudo journalctl -u ombor -f
+
+[Unit]
+Description=Ombor hisobi (FastAPI)
+After=network.target
+
+[Service]
+User=ombor
+Group=ombor
+WorkingDirectory=/opt/ombor_hisobi
+EnvironmentFile=-/opt/ombor_hisobi/.env
+ExecStart=/opt/ombor_hisobi/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

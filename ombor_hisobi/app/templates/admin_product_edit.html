@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} · tahrirlash{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Mahsulotni tahrirlash</h1>
+  <p class="muted">O'lchov birligini faqat xato yozilgan bo'lsa almashtiring: eski yozuvlar o'sha birlikda kiritilgan.</p>
+  {% if error %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+  <form class="card stack-form" method="post" action="/admin/products/{{ p.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="name">Nomi</label>
+    <input id="name" name="name" value="{{ p.name }}" maxlength="120" required>
+    <label for="unit">O'lchov birligi</label>
+    <select id="unit" name="unit">
+      {% for un in units %}<option {{ 'selected' if p.unit == un }}>{{ un }}</option>{% endfor %}
+      {% if p.unit not in units %}<option selected>{{ p.unit }}</option>{% endif %}
+    </select>
+    <label for="category">Guruh</label>
+    <input id="category" name="category" value="{{ p.category }}" list="cats" maxlength="60">
+    <datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+    <label for="min_qty">Minimal qoldiq (shundan kam bo'lsa ogohlantiradi; 0 — tekshirmaydi)</label>
+    <input id="min_qty" name="min_qty" value="{{ p.min_milli|qin }}" inputmode="decimal">
+    <label class="check"><input type="checkbox" name="is_active" value="on" {{ 'checked' if p.is_active }}> Faol (nofaol mahsulot kirim/chiqim formasida ko'rinmaydi)</label>
+    <div class="row-btns">
+      <button class="btn primary" type="submit">Saqlash</button>
+      <a class="btn" href="/admin/products">Orqaga</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

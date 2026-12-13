@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Zaxira nusxa · {{ settings.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow">
+  <h1>Zaxira nusxalar</h1>
+  <p class="muted">Tizim har kuni bazaning to'liq nusxasini avtomatik oladi va oxirgi {{ keep_days }} kunlikni saqlaydi. Nusxalarni vaqti-vaqti bilan yuklab olib, boshqa joyda (fleshka, bulut) ham saqlang.</p>
+</div></div>
+{% if not is_sqlite %}
+<div class="flash info">Baza PostgreSQL'da. Zaxira nusxani serverda <code>pg_dump</code> bilan oling (README'da yozilgan).</div>
+{% else %}
+<form method="post" action="/admin/backup/run" class="actions">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <button class="btn primary" type="submit">Hozir zaxira nusxa yaratish</button>
+</form>
+<p class="muted small">Papka: <code>{{ folder }}</code></p>
+<div class="tbl">
+  <table>
+    <thead><tr><th>Fayl</th><th class="num">Hajmi</th><th></th></tr></thead>
+    <tbody>
+    {% for f in items %}
+      <tr><td><code>{{ f.name }}</code></td><td class="num">{{ (f.size / 1024)|round(1) }} KB</td>
+        <td class="keep"><a class="btn sm" href="/admin/backup/file/{{ f.name }}">Yuklab olish</a></td></tr>
+    {% else %}
+      <tr><td colspan="3" class="muted">Hali zaxira nusxa yo'q.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted small">Tiklash: ilovani to'xtating, <code>data/restaran.db</code> faylini tanlangan nusxa bilan almashtiring va qayta ishga tushiring.</p>
+{% endif %}
+{% endblock %}
